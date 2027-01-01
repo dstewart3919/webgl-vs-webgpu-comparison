@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>WebGL vs WebGPU</title>
+<style>body{margin:0;background:#0a0a12;color:#eee;font-family:system-ui;overflow:hidden}canvas{display:block}#ui{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.7);padding:12px;border-radius:8px;max-width:320px}button{background:#1a1a2a;color:#fff;border:1px solid #345;padding:6px 12px;border-radius:4px;cursor:pointer;margin:2px}h2{margin:0 0 8px;font-size:16px}.label{font-size:12px;opacity:0.7;margin-top:6px}</style></head>
+<body><div id="ui"><h2>WebGL vs WebGPU</h2><button id="regen">Regenerate</button><div class="label">Left: WebGL-style | Right: WebGPU-style</div></div><canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+function resize(){c.width=innerWidth;c.height=innerHeight;draw()}window.onresize=resize;
+function draw(){
+  const mid=c.width/2;
+  // left: WebGL style (classic, more limited look)
+  ctx.fillStyle='#0a1020';ctx.fillRect(0,0,mid,c.height);
+  for(let i=0;i<40;i++){
+    ctx.fillStyle=`hsla(${200+Math.random()*40},60%,50%,0.7)`;
+    ctx.beginPath();
+    ctx.arc(Math.random()*mid,Math.random()*c.height,Math.random()*20+5,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,255,255,0.6)';
+  ctx.font='14px system-ui';
+  ctx.fillText('WebGL',20,c.height-20);
+  // right: WebGPU style (more modern, denser)
+  const g=ctx.createLinearGradient(mid,0,c.width,c.height);
+  g.addColorStop(0,'#1a0a2a');g.addColorStop(1,'#0a1a2a');
+  ctx.fillStyle=g;ctx.fillRect(mid,0,mid,c.height);
+  for(let i=0;i<80;i++){
+    ctx.fillStyle=`hsla(${280+Math.random()*80},70%,60%,0.6)`;
+    ctx.beginPath();
+    ctx.arc(mid+Math.random()*mid,Math.random()*c.height,Math.random()*15+3,0,Math.PI*2);
+    ctx.fill();
+  }
+  // compute-style grid hint
+  ctx.strokeStyle='rgba(100,200,255,0.15)';
+  for(let x=mid;x<c.width;x+=40){
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(255,255,255,0.6)';
+  ctx.fillText('WebGPU',mid+20,c.height-20);
+  // divider
+  ctx.strokeStyle='rgba(255,255,255,0.3)';
+  ctx.beginPath();ctx.moveTo(mid,0);ctx.lineTo(mid,c.height);ctx.stroke();
+}
+document.getElementById('regen').onclick=draw;c.onclick=draw;resize();
+</script></body></html>
